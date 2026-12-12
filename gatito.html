@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Juego del Gato</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; }
+    #tablero {
+      width: 240px;
+      margin: 15px auto;
+      display: grid;
+      grid-template-columns: repeat(3, 80px);
+      gap: 4px;
+    }
+    .casilla {
+      width: 80px;
+      height: 80px;
+      border: 2px solid black;
+      font-size: 36px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #f9f9f9;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Juego del Gato</h2>
+  <p id="estado">Turno de: X</p>
+
+  <div id="tablero">
+    <div class="casilla"></div>
+    <div class="casilla"></div>
+    <div class="casilla"></div>
+    <div class="casilla"></div>
+    <div class="casilla"></div>
+    <div class="casilla"></div>
+    <div class="casilla"></div>
+    <div class="casilla"></div>
+    <div class="casilla"></div>
+  </div>
+
+  <button id="reiniciar">Reiniciar</button>
+
+  <script>
+    const casillas = document.querySelectorAll(".casilla");
+    const estado = document.getElementById("estado");
+    const btnReiniciar = document.getElementById("reiniciar");
+
+    let turno = "X";
+    let finJuego = false;
+
+    const combinaciones = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // Filas
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columnas
+      [0, 4, 8], [2, 4, 6]             // Diagonales
+    ];
+
+    function revisarGanador() {
+      for (const [a, b, c] of combinaciones) {
+        if (
+          casillas[a].textContent !== "" &&
+          casillas[a].textContent === casillas[b].textContent &&
+          casillas[a].textContent === casillas[c].textContent
+        ) {
+          estado.textContent = "¡Ganó " + casillas[a].textContent + "!";
+          casillas[a].style.backgroundColor = "#b8f2b8";
+          casillas[b].style.backgroundColor = "#b8f2b8";
+          casillas[c].style.backgroundColor = "#b8f2b8";
+          finJuego = true;
+          return;
+        }
+      }
+
+      const lleno = [...casillas].every(c => c.textContent !== "");
+      if (lleno) {
+        estado.textContent = "¡Empate!";
+        finJuego = true;
+      }
+    }
+
+    casillas.forEach(casilla => {
+      casilla.addEventListener("click", () => {
+        if (finJuego || casilla.textContent !== "") return;
+
+        casilla.textContent = turno;
+        casilla.style.color = turno === "X" ? "crimson" : "royalblue";
+
+        revisarGanador();
+
+        if (!finJuego) {
+          turno = turno === "X" ? "O" : "X";
+          estado.textContent = "Turno de: " + turno;
+        }
+      });
+    });
+
+    btnReiniciar.addEventListener("click", () => {
+      casillas.forEach(casilla => {
+        casilla.textContent = "";
+        casilla.style.backgroundColor = "#f9f9f9";
+        casilla.style.color = "black";
+      });
+      turno = "X";
+      finJuego = false;
+      estado.textContent = "Turno de: X";
+    });
+  </script>
+
+</body>
+</html>
